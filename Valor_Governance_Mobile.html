@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>VALOR — Governance</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface2: #f0eeea;
+  --border: #e2dfd8;
+  --text: #1c1b18;
+  --text2: #6b6860;
+  --text3: #aaa89f;
+  --accent: #1c1b18;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  --col-policy: #dbeafe; --col-policy-text: #1e3a5f; --col-policy-border: #93c5fd;
+  --col-a: #d1fae5; --col-a-text: #064e3b;
+  --col-b: #dbeafe; --col-b-text: #1e3a5f;
+  --col-c: #fef3c7; --col-c-text: #78350f;
+  --col-d: #ede9fe; --col-d-text: #3730a3;
+  --col-e: #fee2e2; --col-e-text: #7f1d1d;
+  --col-f: #fce7f3; --col-f-text: #831843;
+  --col-g: #f3f4f6; --col-g-text: #374151;
+  --col-h: #ecfdf5; --col-h-text: #065f46;
+  --col-i: #d1fae5; --col-i-text: #064e3b;
+  --col-j: #fef2f2; --col-j-text: #7f1d1d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --surface: #1e1e1b;
+    --surface2: #272724;
+    --border: #333330;
+    --text: #e8e5de;
+    --text2: #8a8780;
+    --text3: #555350;
+
+    --col-policy: #0f2744; --col-policy-text: #7eb6f0; --col-policy-border: #1d4ed8;
+    --col-a: #052e1c; --col-a-text: #6ee7b7;
+    --col-b: #0f2744; --col-b-text: #93c5fd;
+    --col-c: #3b1e00; --col-c-text: #fcd34d;
+    --col-d: #1e1b47; --col-d-text: #c4b5fd;
+    --col-e: #3b0a0a; --col-e-text: #fca5a5;
+    --col-f: #3b0d23; --col-f-text: #f9a8d4;
+    --col-g: #1f2028; --col-g-text: #d1d5db;
+    --col-h: #052e1c; --col-h-text: #6ee7b7;
+    --col-i: #052e1c; --col-i-text: #6ee7b7;
+    --col-j: #3b0a0a; --col-j-text: #fca5a5;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  padding-top: var(--safe-top);
+  overflow-x: hidden;
+}
+
+/* ─── Header ─── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+}
+.header .sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* ─── Legend scroll ─── */
+.legend-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.legend-wrap::-webkit-scrollbar { display: none; }
+.legend {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+  width: max-content;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.legend-item .dot {
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.legend-item.active-filter {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+/* ─── Main scroll area ─── */
+.main {
+  padding: 12px 12px 120px;
+}
+
+/* ─── Section ─── */
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 16px 0 8px 2px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ─── Card grid ─── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+/* ─── Doc card ─── */
+.doc {
+  padding: 10px 11px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1.5px solid transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  position: relative;
+  overflow: hidden;
+}
+.doc:active { transform: scale(0.97); }
+.doc .ref {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  opacity: 0.65;
+  display: block;
+  margin-bottom: 2px;
+}
+.doc .name { display: block; font-weight: 500; }
+.doc.active { border-width: 2px; }
+.doc.dimmed { opacity: 0.2; }
+.doc.highlight { opacity: 1; }
+
+/* ─── Full-width for policies ─── */
+.policies-grid { grid-template-columns: repeat(2, 1fr); }
+.policy-wide { grid-column: 1 / -1; }
+
+.doc.policy { background: var(--col-policy); color: var(--col-policy-text); }
+.doc.policy.active { border-color: var(--col-policy-border); }
+
+.doc.cat-a { background: var(--col-a); color: var(--col-a-text); }
+.doc.cat-b { background: var(--col-b); color: var(--col-b-text); }
+.doc.cat-c { background: var(--col-c); color: var(--col-c-text); }
+.doc.cat-d { background: var(--col-d); color: var(--col-d-text); }
+.doc.cat-e { background: var(--col-e); color: var(--col-e-text); }
+.doc.cat-f { background: var(--col-f); color: var(--col-f-text); }
+.doc.cat-g { background: var(--col-g); color: var(--col-g-text); }
+.doc.cat-h { background: var(--col-h); color: var(--col-h-text); }
+.doc.cat-i { background: var(--col-i); color: var(--col-i-text); }
+.doc.cat-j { background: var(--col-j); color: var(--col-j-text); }
+
+.doc.cat-a.active { border-color: #059669; }
+.doc.cat-b.active { border-color: #3b82f6; }
+.doc.cat-c.active { border-color: #d97706; }
+.doc.cat-d.active { border-color: #7c3aed; }
+.doc.cat-e.active { border-color: #ef4444; }
+.doc.cat-f.active { border-color: #ec4899; }
+.doc.cat-g.active { border-color: #6b7280; }
+.doc.cat-h.active { border-color: #10b981; }
+.doc.cat-i.active { border-color: #059669; }
+.doc.cat-j.active { border-color: #dc2626; }
+
+/* ─── Category group ─── */
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 8px 2px;
+}
+.cat-header .cat-dot {
+  width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0;
+}
+.cat-header span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.cat-header .count {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  margin-left: auto;
+}
+
+/* ─── Bottom Sheet ─── */
+.sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 20;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.sheet-backdrop.visible { display: block; }
+
+.sheet {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-radius: 18px 18px 0 0;
+  padding: 0 0 var(--safe-bottom);
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 80dvh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+}
+.sheet.open { transform: translateY(0); }
+
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+
+.sheet-header {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sheet-header .sheet-id {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text3);
+  margin-bottom: 2px;
+}
+.sheet-header h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  flex: 1;
+}
+.sheet-close {
+  background: var(--surface2);
+  border: none;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2);
+  font-size: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px 8px;
+  flex: 1;
+}
+
+.sheet-section {
+  margin-bottom: 14px;
+}
+.sheet-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 7px;
+}
+.ref-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.12s;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+}
+.ref-chip:active { background: var(--border); transform: scale(0.97); }
+.ref-chip .chip-id {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 500;
+}
+
+.stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.stat-pill {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.stat-pill strong { color: var(--text); font-weight: 600; }
+
+/* Filter active state for categories */
+.cat-group.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>VALOR Energies B.V.</h1>
+  <p class="sub">Governance Architecture · 17 policies · 62 documents</p>
+</div>
+
+<div class="legend-wrap">
+  <div class="legend" id="legend"></div>
+</div>
+
+<div class="main" id="main">
+  <div class="section-label">Board-approved governance policies</div>
+  <div class="card-grid policies-grid" id="policies"></div>
+  <div id="categories"></div>
+</div>
+
+<div class="sheet-backdrop" id="backdrop" onclick="closeSheet()"></div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div style="flex:1">
+      <div class="sheet-id" id="sheet-id"></div>
+      <h3 id="sheet-title"></h3>
+    </div>
+    <button class="sheet-close" onclick="closeSheet()">×</button>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+</div>
+
+<script>
+const policies=[
+{id:'P1',name:'Corporate Governance Manual',refs:['A1','A2','A3','A4','A5','A6','A7','A8','B1','B5','B6','B7','C1','C3','D5','D6','D7','E1','E2','F1','F2','F3','F5','G1','G2','G3','G4','G5','G7','G8','J1','J2','J3','J4','J5','J6','J7','J8','J9','J10','J11','J12','J13','J14','J15']},
+{id:'P2',name:'Trading & Risk Policy',refs:['B1','B2','B3','B4','B5','B6','B7','B8','A6','D1','E1','F1']},
+{id:'P3',name:'Credit & Counterparty Risk Policy',refs:['A2','A3','C1','C2','C3','C4','B5','B8','D1','E1']},
+{id:'P4',name:'AML & Sanctions Policy',refs:['A1','A2','A3','A4','A5','A6','A7','A8']},
+{id:'P5',name:'Treasury & Liquidity Policy',refs:['D1','D2','D3','D4','D5','D6','D7','B1','B3','B5','E1','E2']},
+{id:'P6',name:'Liquidity Crisis Mgmt Framework',refs:['E1','E2','D1','D3']},
+{id:'P7',name:'Risk Appetite Statement',refs:['B1','B2','B3','D1','E1']},
+{id:'P8',name:'Capital Allocation Framework',refs:['B1','B2','B3','B5','C4','F1']},
+{id:'P9',name:'Remuneration & Bonus Policy',refs:['F1','F2','F3','F4','F5','B6']},
+{id:'P10',name:'ESG & Sustainability Policy',refs:['I1','I2']},
+{id:'P11',name:'IT & Cybersecurity Policy',refs:['G1','G2','G3','G4','G5','G6','G7','G8','A7','B7']},
+{id:'P12',name:'Internal Audit Charter',refs:['H1','H2','H3','B2','B4']},
+{id:'P13',name:'Master Definitions (App. I)',refs:['A1','A4','A6','B2','B6','E1']},
+{id:'P14',name:'Governance Matrix (App. II)',refs:['A2','A4','A6','A8','B1','B5','B7','C3','C4','D5','J3']},
+{id:'P15',name:'Committee ToR (App. III)',refs:['A1','A6','B5','C3','C4','D3','H1','H3']},
+{id:'P16',name:'Delegation of Authority (App. IV)',refs:['A2','B1','B5','C1','D5']},
+{id:'P17',name:'Enterprise Risk Register (App. V)',refs:['H1']}
+];
+
+const cats=[
+{id:'A',name:'Compliance & AML/Sanctions',cls:'cat-a',color:'#d1fae5',docs:[
+{id:'A1',name:'Whistleblower Framework',refs:['A6','J6','J14','J15']},
+{id:'A2',name:'Counterparty Onboarding Procedure',refs:['A3','A4','A5','C1','B8']},
+{id:'A3',name:'KYC/CDD Checklist & Templates',refs:['A2','A4','A5','C1']},
+{id:'A4',name:'Sanctions Screening Procedure',refs:['A2','A3','A5','A8','D5']},
+{id:'A5',name:'High-Risk Jurisdiction List',refs:['A2','A3','A4','A8','C2']},
+{id:'A6',name:'SAR Procedure',refs:['A1','A4']},
+{id:'A7',name:'Record Retention Policy',refs:['A8','B8','D4','G6','H2','H3','J3','J6']},
+{id:'A8',name:'Vessel & Maritime Screening',refs:['A4','A5']}
+]},
+{id:'B',name:'Trading & Risk',cls:'cat-b',color:'#dbeafe',docs:[
+{id:'B1',name:'Trading Mandate Templates',refs:['B2','B3','B5','B6','B7','F1']},
+{id:'B2',name:'VaR Methodology',refs:['B1','B3','B4','B7']},
+{id:'B3',name:'Stress Testing Methodology',refs:['B2','D1','D2','E1']},
+{id:'B4',name:'Model Governance Register',refs:['B2','B3','B7','D2','F1']},
+{id:'B5',name:'Structured Transaction Approval',refs:['B1','B2','B3','C1','C4']},
+{id:'B6',name:'Limit Breach Escalation',refs:['B1','B7','F2','F3']},
+{id:'B7',name:'Daily P&L Reporting',refs:['B1','B2','B4','B6','D1','D7','F1']},
+{id:'B8',name:'Derivatives & ISDA Register',refs:['A2','A7','D5']}
+]},
+{id:'C',name:'Credit & Counterparty Risk',cls:'cat-c',color:'#fef3c7',docs:[
+{id:'C1',name:'Credit Assessment Template',refs:['A2','A3','A5','C3','C4']},
+{id:'C2',name:'Country Risk Classification',refs:['A5','C1']},
+{id:'C3',name:'Overdue Management Procedure',refs:['C1','C4','D1','E1']},
+{id:'C4',name:'Concentration Risk Report',refs:['C1','C2','B3','B5']}
+]},
+{id:'D',name:'Treasury & Liquidity',cls:'cat-d',color:'#ede9fe',docs:[
+{id:'D1',name:'Daily Cash Position Procedure',refs:['D2','D3','D7','B3','B7']},
+{id:'D2',name:'Forecasting Template',refs:['D1','D3','B3','B4']},
+{id:'D3',name:'RCF & Banking Covenant Dashboard',refs:['D1','D2','D4','E1','E2']},
+{id:'D4',name:'Treasury Mandate Register',refs:['D5','D7','A7']},
+{id:'D5',name:'Payment Authorisation Matrix',refs:['D4','D6','D7','A4','B8']},
+{id:'D6',name:'Beneficiary Change Procedure',refs:['D5','D7']},
+{id:'D7',name:'Fraud Prevention Procedure',refs:['A1','B7','D5','D6','G2','G3']}
+]},
+{id:'E',name:'Liquidity Crisis',cls:'cat-e',color:'#fee2e2',docs:[
+{id:'E1',name:'Liquidity Crisis Playbook',refs:['D1','D3','E2','C3','B3']},
+{id:'E2',name:'Banking Communication Protocol',refs:['D3','D4','E1','J13']}
+]},
+{id:'F',name:'Remuneration & Performance',cls:'cat-f',color:'#fce7f3',docs:[
+{id:'F1',name:'NRAC Calculation Methodology',refs:['B1','B2','B4','B7']},
+{id:'F2',name:'Compliance Multiplier Template',refs:['B6','F3','F5','J15']},
+{id:'F3',name:'Malus & Clawback Procedure',refs:['F2','F4','B6']},
+{id:'F4',name:'Deferred Compensation Admin',refs:['F3','A7']},
+{id:'F5',name:'Performance Review Template',refs:['F1','F2']}
+]},
+{id:'G',name:'IT, Cybersecurity & Data',cls:'cat-g',color:'#f3f4f6',docs:[
+{id:'G1',name:'IT Access Control Register',refs:['G2','J8']},
+{id:'G2',name:'IT Access Provisioning & Offboarding',refs:['G1','D5','J7','J14']},
+{id:'G3',name:'Cybersecurity Incident Response',refs:['G4','G8','D7']},
+{id:'G4',name:'BCP & Disaster Recovery Plan',refs:['G3']},
+{id:'G5',name:'Communication Archiving & Monitoring',refs:['A7','J10']},
+{id:'G6',name:'IT Retention Standards',refs:['A7']},
+{id:'G7',name:'Privacy / Data Protection Policy',refs:['G8']},
+{id:'G8',name:'Data Breach Notification',refs:['G3','G7']}
+]},
+{id:'H',name:'Internal Audit',cls:'cat-h',color:'#ecfdf5',docs:[
+{id:'H1',name:'Annual Audit Plan Template',refs:['H2','H3']},
+{id:'H2',name:'Audit Report Template',refs:['H3','A7']},
+{id:'H3',name:'Audit Finding Tracking Register',refs:['H1','H2']}
+]},
+{id:'I',name:'ESG & Sustainability',cls:'cat-i',color:'#d1fae5',docs:[
+{id:'I1',name:'Certificate Allocation & Tracking',refs:['I2','A7']},
+{id:'I2',name:'ESG Reporting Framework',refs:['I1']}
+]},
+{id:'J',name:'Corporate Governance & HR',cls:'cat-j',color:'#fef2f2',docs:[
+{id:'J1',name:'Gifts & Hospitality Register',refs:['J2']},
+{id:'J2',name:'Gifts & Hospitality Policy',refs:['J1','J11']},
+{id:'J3',name:'Conflict of Interest Register',refs:['J4','J14','J15']},
+{id:'J4',name:'Related Party Transaction Register',refs:['J3']},
+{id:'J5',name:'Sickness Reporting Procedure',refs:['G2']},
+{id:'J6',name:'Disciplinary Procedure',refs:['A1','A7','B6','F3']},
+{id:'J7',name:'Garden Leave Procedure',refs:['G2','F4']},
+{id:'J8',name:'Information Barrier Policy',refs:['G1','J9','J10']},
+{id:'J9',name:'Insider Information / Restricted List',refs:['J8','J10']},
+{id:'J10',name:'Trade Surveillance Procedure',refs:['G5','J9']},
+{id:'J11',name:'Anti-Bribery & Corruption',refs:['J2','J12','A1']},
+{id:'J12',name:'Third-Party Due Diligence',refs:['A3','A4','J11']},
+{id:'J13',name:'Crisis Communication Protocol',refs:['E2']},
+{id:'J14',name:'Employee Onboarding Checklist',refs:['G2','J3','J5','J15','A1']},
+{id:'J15',name:'Annual Policy Acknowledgment',refs:['J3','J14']}
+]}
+];
+
+const allDocs={};
+policies.forEach(p=>allDocs[p.id]=p);
+cats.forEach(c=>c.docs.forEach(d=>allDocs[d.id]=d));
+
+let activeId=null;
+let activeFilter=null;
+
+// Build legend
+function buildLegend(){
+  const l=document.getElementById('legend');
+  const items=[
+    {label:'Policies',color:'#dbeafe',id:'policy'},
+    ...cats.map(c=>({label:`${c.id}: ${c.name.split(' ')[0]}`,color:c.color,id:c.id}))
+  ];
+  l.innerHTML=items.map(i=>`
+    <div class="legend-item" data-filter="${i.id}" onclick="toggleFilter('${i.id}')">
+      <span class="dot" style="background:${i.color}"></span>${i.label}
+    </div>
+  `).join('');
+}
+
+function toggleFilter(id){
+  if(activeFilter===id){ activeFilter=null; }
+  else { activeFilter=id; }
+  document.querySelectorAll('.legend-item').forEach(el=>{
+    el.classList.toggle('active-filter', el.dataset.filter===activeFilter);
+  });
+  // Show/hide sections
+  document.querySelectorAll('.cat-group').forEach(el=>{
+    if(!activeFilter || activeFilter==='policy') { el.classList.remove('hidden'); }
+    else { el.classList.toggle('hidden', el.dataset.cat!==activeFilter); }
+  });
+  const policySection = document.getElementById('policy-section');
+  if(policySection){
+    if(activeFilter && activeFilter!=='policy'){
+      policySection.style.display='none';
+    } else {
+      policySection.style.display='';
+    }
+  }
+}
+
+function renderPolicies(){
+  const wrap=document.createElement('div');
+  wrap.id='policy-section';
+  const grid=document.getElementById('policies');
+  grid.innerHTML=policies.map((p,i)=>`
+    <div class="doc policy${i===0||i===policies.length-1?' policy-wide':''}" data-id="${p.id}" onclick="showDetail('${p.id}')">
+      <span class="ref">${p.id}</span>
+      <span class="name">${p.name}</span>
+    </div>
+  `).join('');
+}
+
+function renderCats(){
+  const container=document.getElementById('categories');
+  container.innerHTML=cats.map(c=>`
+    <div class="cat-group" data-cat="${c.id}">
+      <div class="cat-header">
+        <span class="cat-dot" style="background:${c.color}"></span>
+        <span>${c.id}. ${c.name}</span>
+        <span class="count">${c.docs.length}</span>
+      </div>
+      <div class="card-grid">
+        ${c.docs.map(d=>`
+          <div class="doc ${c.cls}" data-id="${d.id}" onclick="showDetail('${d.id}')">
+            <span class="ref">${d.id}</span>
+            <span class="name">${d.name}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function highlightConnections(id){
+  const d=allDocs[id]; if(!d)return;
+  const connected=new Set([id]);
+  if(d.refs) d.refs.forEach(r=>connected.add(r));
+  policies.forEach(p=>{if(p.refs&&p.refs.includes(id))connected.add(p.id)});
+  cats.forEach(c=>c.docs.forEach(doc=>{if(doc.refs&&doc.refs.includes(id))connected.add(doc.id)}));
+  document.querySelectorAll('.doc').forEach(el=>{
+    const eid=el.dataset.id;
+    if(connected.has(eid)){el.classList.add('highlight');el.classList.remove('dimmed')}
+    else{el.classList.add('dimmed');el.classList.remove('highlight')}
+    el.classList.toggle('active',eid===id);
+  });
+}
+
+function clearHighlight(){
+  document.querySelectorAll('.doc').forEach(el=>{
+    el.classList.remove('highlight','dimmed','active');
+  });
+}
+
+function showDetail(id){
+  if(activeId===id){closeSheet();return;}
+  activeId=id;
+  highlightConnections(id);
+  const d=allDocs[id]; if(!d)return;
+  const isPolicy=id.startsWith('P');
+
+  document.getElementById('sheet-id').textContent=id;
+  document.getElementById('sheet-title').textContent=d.name;
+
+  let parentPolicies=[];
+  if(!isPolicy) parentPolicies=policies.filter(p=>p.refs&&p.refs.includes(id));
+
+  let referencedBy=[];
+  cats.forEach(c=>c.docs.forEach(doc=>{if(doc.refs&&doc.refs.includes(id)&&doc.id!==id)referencedBy.push(doc)}));
+
+  let html='';
+
+  // Stats
+  if(isPolicy){
+    html+=`<div class="stats-row">
+      <div class="stat-pill">References <strong>${d.refs.length}</strong> documents</div>
+    </div>`;
+    html+=`<div class="sheet-section">
+      <div class="sheet-section-label">Linked operational documents</div>
+      <div class="ref-chips">${d.refs.map(r=>`
+        <div class="ref-chip" onclick="showDetail('${r}')">
+          <span class="chip-id">${r}</span>${allDocs[r]?.name||r}
+        </div>`).join('')}</div>
+    </div>`;
+  } else {
+    if(parentPolicies.length){
+      html+=`<div class="sheet-section">
+        <div class="sheet-section-label">Governed by</div>
+        <div class="ref-chips">${parentPolicies.map(p=>`
+          <div class="ref-chip" onclick="showDetail('${p.id}')">
+            <span class="chip-id">${p.id}</span>${p.name}
+          </div>`).join('')}</div>
+      </div>`;
+    }
+    if(d.refs&&d.refs.length){
+      html+=`<div class="sheet-section">
+        <div class="sheet-section-label">Cross-references to</div>
+        <div class="ref-chips">${d.refs.map(r=>`
+          <div class="ref-chip" onclick="showDetail('${r}')">
+            <span class="chip-id">${r}</span>${allDocs[r]?.name||r}
+          </div>`).join('')}</div>
+      </div>`;
+    }
+    if(referencedBy.length){
+      html+=`<div class="sheet-section">
+        <div class="sheet-section-label">Referenced by</div>
+        <div class="ref-chips">${referencedBy.map(r=>`
+          <div class="ref-chip" onclick="showDetail('${r.id}')">
+            <span class="chip-id">${r.id}</span>${r.name}
+          </div>`).join('')}</div>
+      </div>`;
+    }
+  }
+
+  document.getElementById('sheet-body').innerHTML=html;
+  document.getElementById('sheet').classList.add('open');
+  document.getElementById('backdrop').classList.add('visible');
+}
+
+function closeSheet(){
+  activeId=null;
+  clearHighlight();
+  document.getElementById('sheet').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('visible');
+}
+
+// Swipe down to close sheet
+let touchStartY=0;
+document.getElementById('sheet').addEventListener('touchstart',e=>{
+  touchStartY=e.touches[0].clientY;
+},{passive:true});
+document.getElementById('sheet').addEventListener('touchmove',e=>{
+  const dy=e.touches[0].clientY-touchStartY;
+  if(dy>60) closeSheet();
+},{passive:true});
+
+buildLegend();
+renderPolicies();
+renderCats();
+</script>
+</body>
+</html>
